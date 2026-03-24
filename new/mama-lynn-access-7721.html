@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIA Admin — Light in Africa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sun:#F5A623;--earth:#8B4513;--savanna:#D4A574;
+  --dusk:#2C1810;--leaf:#4A7C59;--cream:#FDF6EC;
+  --warm:#FFFAF4;--text:#1C0F0A;--muted:#7A5C4A;
+  --border:rgba(212,165,116,.3);--card:#fff;
+  --danger:#c0392b;--success:#4A7C59;
+  --sidebar-w:260px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--warm);color:var(--text)}
+
+/* ─── LOGIN SCREEN ─── */
+#loginScreen{
+  position:fixed;inset:0;background:var(--dusk);
+  display:flex;align-items:center;justify-content:center;
+  z-index:9999;transition:opacity .5s,transform .5s;
+}
+#loginScreen.out{opacity:0;pointer-events:none;transform:scale(1.04)}
+.login-wrap{width:380px;text-align:center;animation:fadeUp .6s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.login-logo{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;color:var(--cream);margin-bottom:.4rem}
+.login-logo span{color:var(--sun)}
+.login-sub{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(253,246,236,.35);margin-bottom:3rem}
+.login-card{background:rgba(253,246,236,.05);border:1px solid rgba(253,246,236,.1);border-radius:6px;padding:2.5rem;backdrop-filter:blur(12px)}
+.login-card h2{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:400;color:var(--cream);margin-bottom:.5rem}
+.login-card p{font-size:.83rem;color:rgba(253,246,236,.4);margin-bottom:2rem;font-weight:300}
+.lf-group{margin-bottom:1.2rem;text-align:left}
+.lf-group label{display:block;font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(253,246,236,.45);margin-bottom:.5rem}
+.lf-group input{width:100%;padding:.85rem 1rem;background:rgba(253,246,236,.07);border:1px solid rgba(253,246,236,.15);border-radius:3px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:.93rem;outline:none;transition:border-color .3s}
+.lf-group input::placeholder{color:rgba(253,246,236,.25)}
+.lf-group input:focus{border-color:var(--sun)}
+.login-err{background:rgba(192,57,43,.15);border:1px solid rgba(192,57,43,.3);color:#e74c3c;font-size:.8rem;padding:.7rem 1rem;border-radius:3px;margin-bottom:1rem;display:none;text-align:left}
+.btn-login{width:100%;background:var(--sun);color:var(--dusk);border:none;padding:.95rem;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;border-radius:3px;cursor:pointer;transition:all .3s}
+.btn-login:hover{background:#e8950e}
+.login-hint{margin-top:1.5rem;font-size:.72rem;color:rgba(253,246,236,.2)}
+
+/* ─── APP SHELL ─── */
+#app{display:none;height:100%;flex-direction:row}
+#app.show{display:flex}
+
+/* ─── SIDEBAR ─── */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--dusk);height:100vh;position:sticky;top:0;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.sb-brand{padding:2rem 1.8rem 1.5rem;border-bottom:1px solid rgba(253,246,236,.08)}
+.sb-logo{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:600;color:var(--cream)}
+.sb-logo span{color:var(--sun)}
+.sb-badge{display:inline-block;font-size:.6rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:rgba(245,166,35,.2);color:var(--sun);padding:.2rem .55rem;border-radius:2px;margin-top:.4rem}
+.sb-nav{padding:1.5rem 0;flex:1;overflow-y:auto}
+.sb-section{font-size:.62rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:rgba(253,246,236,.22);padding:.5rem 1.8rem;margin-bottom:.4rem;margin-top:.8rem}
+.sb-link{display:flex;align-items:center;gap:.85rem;padding:.8rem 1.8rem;font-size:.85rem;color:rgba(253,246,236,.5);cursor:pointer;transition:all .25s;position:relative;font-weight:400}
+.sb-link:hover{color:var(--cream);background:rgba(253,246,236,.04)}
+.sb-link.active{color:var(--sun);background:rgba(245,166,35,.08)}
+.sb-link.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sun);border-radius:0 2px 2px 0}
+.sb-icon{width:18px;height:18px;opacity:.7;flex-shrink:0}
+.sb-link.active .sb-icon{opacity:1}
+.sb-count{margin-left:auto;background:rgba(245,166,35,.25);color:var(--sun);font-size:.65rem;font-weight:600;padding:.15rem .5rem;border-radius:10px;min-width:22px;text-align:center}
+.sb-foot{padding:1.5rem 1.8rem;border-top:1px solid rgba(253,246,236,.08)}
+.sb-user{display:flex;align-items:center;gap:.8rem}
+.sb-avatar{width:36px;height:36px;border-radius:50%;background:rgba(245,166,35,.2);display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--sun);font-weight:600;flex-shrink:0}
+.sb-user-info{flex:1;min-width:0}
+.sb-user-name{font-size:.82rem;color:rgba(253,246,236,.7);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-user-role{font-size:.68rem;color:rgba(253,246,236,.28);letter-spacing:.05em}
+.btn-logout{background:none;border:none;color:rgba(253,246,236,.3);cursor:pointer;font-size:.75rem;font-family:'DM Sans',sans-serif;padding:.4rem;transition:color .2s}
+.btn-logout:hover{color:var(--sun)}
+
+/* ─── MAIN CONTENT ─── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{
+  height:64px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;background:var(--card);flex-shrink:0;
+}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:400;color:var(--dusk)}
+.topbar-right{display:flex;align-items:center;gap:1rem}
+.topbar-tag{font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--leaf);display:inline-block;margin-right:.4rem;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.content{flex:1;overflow-y:auto;padding:2.5rem}
+
+/* ─── PANELS ─── */
+.panel{display:none}
+.panel.active{display:block}
+
+/* ─── DASHBOARD CARDS ─── */
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:2.5rem}
+.dash-card{background:var(--card);border-radius:6px;padding:1.5rem;border:1px solid var(--border);position:relative;overflow:hidden}
+.dash-card::after{content:'';position:absolute;top:0;left:0;width:4px;height:100%;border-radius:6px 0 0 6px}
+.dash-card:nth-child(1)::after{background:var(--sun)}
+.dash-card:nth-child(2)::after{background:var(--leaf)}
+.dash-card:nth-child(3)::after{background:var(--earth)}
+.dash-card:nth-child(4)::after{background:var(--savanna)}
+.dash-num{font-family:'Cormorant Garamond',serif;font-size:2.6rem;font-weight:600;color:var(--dusk);line-height:1;display:block}
+.dash-label{font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.5rem;display:block}
+.dash-sub{font-size:.78rem;color:rgba(74,124,89,.8);margin-top:.8rem;font-weight:300}
+
+/* ─── SECTION HEADER ─── */
+.sec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:400;color:var(--dusk)}
+.sec-sub{font-size:.83rem;color:var(--muted);margin-top:.2rem;font-weight:300}
+
+/* ─── CARDS / FORMS ─── */
+.card{background:var(--card);border-radius:6px;border:1px solid var(--border);overflow:hidden;margin-bottom:1.5rem}
+.card-head{padding:1.3rem 1.8rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.7rem}
+.card-head h3{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:400;color:var(--dusk)}
+.card-head-icon{width:32px;height:32px;border-radius:6px;background:rgba(245,166,35,.1);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.card-body{padding:1.8rem}
+
+/* ─── FORM ELEMENTS ─── */
+.fg{margin-bottom:1.4rem}
+.fg label{display:block;font-size:.72rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+.fg input,.fg textarea,.fg select{
+  width:100%;padding:.8rem 1rem;
+  border:1px solid var(--border);border-radius:4px;
+  background:var(--warm);font-family:'DM Sans',sans-serif;
+  font-size:.9rem;color:var(--text);outline:none;
+  transition:border-color .25s,box-shadow .25s;
+}
+.fg input:focus,.fg textarea:focus,.fg select:focus{
+  border-color:var(--sun);
+  box-shadow:0 0 0 3px rgba(245,166,35,.12);
+}
+.fg textarea{height:120px;resize:vertical;line-height:1.6}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.fg-hint{font-size:.73rem;color:var(--muted);margin-top:.4rem;font-weight:300}
+
+/* Media type selector */
+.media-tabs{display:flex;gap:.5rem;margin-top:.5rem}
+.mtab{
+  padding:.55rem 1.2rem;border:1px solid var(--border);border-radius:4px;
+  font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+  background:none;cursor:pointer;transition:all .25s;
+}
+.mtab.active{background:var(--sun);border-color:var(--sun);color:var(--dusk)}
+.mtab:hover:not(.active){border-color:var(--savanna);color:var(--text)}
+.media-url-field{display:none;margin-top:1rem}
+.media-url-field.show{display:block}
+
+/* Upload area */
+.upload-area{
+  border:2px dashed var(--border);border-radius:6px;
+  padding:2.5rem;text-align:center;cursor:pointer;
+  transition:all .3s;position:relative;background:rgba(212,165,116,.04);
+}
+.upload-area:hover,.upload-area.dragover{
+  border-color:var(--sun);background:rgba(245,166,35,.04);
+}
+.upload-icon{font-size:2.5rem;margin-bottom:.8rem;opacity:.4}
+.upload-text{font-size:.88rem;color:var(--muted);font-weight:300}
+.upload-text strong{color:var(--sun);font-weight:500}
+.upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.img-preview{display:none;margin-top:1rem;position:relative}
+.img-preview img{width:100%;max-height:200px;object-fit:cover;border-radius:4px;border:1px solid var(--border)}
+.img-preview-remove{position:absolute;top:.5rem;right:.5rem;background:rgba(28,15,10,.7);color:#fff;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.8rem;border:none;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .3s}
+.btn-primary{background:var(--sun);color:var(--dusk)}
+.btn-primary:hover{background:#e8950e}
+.btn-secondary{background:var(--warm);border:1px solid var(--border);color:var(--muted)}
+.btn-secondary:hover{border-color:var(--savanna);color:var(--text)}
+.btn-danger{background:transparent;border:1px solid rgba(192,57,43,.3);color:var(--danger)}
+.btn-danger:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn-sm{padding:.45rem 1rem;font-size:.72rem}
+
+/* Alert / success */
+.alert{padding:1rem 1.2rem;border-radius:4px;font-size:.85rem;margin-bottom:1.5rem;display:none;align-items:center;gap:.6rem}
+.alert.show{display:flex}
+.alert-success{background:rgba(74,124,89,.1);border:1px solid rgba(74,124,89,.3);color:var(--leaf)}
+.alert-error{background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.3);color:var(--danger)}
+
+/* ─── ITEMS TABLE / LIST ─── */
+.item-list{display:flex;flex-direction:column;gap:.8rem}
+.item-row{
+  background:var(--card);border:1px solid var(--border);border-radius:6px;
+  padding:1.1rem 1.4rem;display:flex;align-items:center;gap:1.2rem;
+  transition:border-color .25s;
+}
+.item-row:hover{border-color:var(--savanna)}
+.item-thumb{width:64px;height:64px;border-radius:4px;object-fit:cover;flex-shrink:0;background:rgba(212,165,116,.15);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.item-thumb img{width:100%;height:100%;object-fit:cover}
+.item-thumb-placeholder{font-size:1.4rem;opacity:.3}
+.item-info{flex:1;min-width:0}
+.item-title{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:400;color:var(--dusk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-meta{font-size:.72rem;color:var(--muted);margin-top:.25rem;display:flex;align-items:center;gap:.8rem}
+.item-type-badge{display:inline-flex;align-items:center;gap:.3rem;background:rgba(245,166,35,.12);color:var(--earth);font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .6rem;border-radius:2px}
+.item-actions{display:flex;gap:.5rem;flex-shrink:0}
+
+/* ─── GALLERY GRID ─── */
+.gal-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.8rem}
+.gal-admin-card{border-radius:6px;overflow:hidden;position:relative;aspect-ratio:1/1;background:rgba(212,165,116,.1);border:1px solid var(--border);cursor:default}
+.gal-admin-card img{width:100%;height:100%;object-fit:cover;display:block}
+.gal-admin-overlay{position:absolute;inset:0;background:rgba(28,15,10,0);display:flex;flex-direction:column;justify-content:space-between;padding:.7rem;transition:background .25s}
+.gal-admin-card:hover .gal-admin-overlay{background:rgba(28,15,10,.72)}
+.gal-admin-caption{font-size:.75rem;color:#fff;font-weight:500;opacity:0;transform:translateY(4px);transition:all .25s;line-height:1.3}
+.gal-admin-card:hover .gal-admin-caption{opacity:1;transform:translateY(0)}
+.gal-admin-del{opacity:0;transition:opacity .25s;background:rgba(192,57,43,.85);color:#fff;border:none;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:.8rem;display:flex;align-items:center;justify-content:center;align-self:flex-end}
+.gal-admin-card:hover .gal-admin-del{opacity:1}
+.gal-admin-card:hover .gal-admin-del:hover{background:var(--danger)}
+
+/* ─── EMPTY STATE ─── */
+.empty{text-align:center;padding:3.5rem 2rem;color:var(--muted)}
+.empty-icon{font-size:2.8rem;opacity:.25;margin-bottom:1rem}
+.empty p{font-size:.9rem;font-weight:300}
+
+/* ─── TOAST ─── */
+.toast-wrap{position:fixed;bottom:2rem;right:2rem;display:flex;flex-direction:column;gap:.6rem;z-index:9000}
+.toast{
+  background:var(--dusk);color:var(--cream);padding:1rem 1.4rem;
+  border-radius:6px;font-size:.85rem;display:flex;align-items:center;gap:.7rem;
+  box-shadow:0 8px 30px rgba(28,15,10,.3);
+  animation:toastIn .35s ease;border-left:3px solid var(--sun);
+  max-width:320px;
+}
+.toast.err{border-color:var(--danger)}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── TABS (inside panel) ─── */
+.tab-bar{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.tab-btn{background:none;border:none;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:.9rem 1.5rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .3s}
+.tab-btn.active{color:var(--sun);border-bottom-color:var(--sun)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* ─── CLOUDINARY HINT ─── */
+.cloudinary-hint{background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.25);border-radius:6px;padding:1.1rem 1.3rem;margin-bottom:1.2rem;display:flex;flex-direction:column;gap:.6rem}
+.ch-step{display:flex;align-items:center;gap:.7rem;font-size:.85rem;color:var(--text);font-weight:300}
+.ch-num{width:22px;height:22px;border-radius:50%;background:var(--sun);color:var(--dusk);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ch-link{color:var(--sun);font-weight:500;text-decoration:none}
+.ch-link:hover{text-decoration:underline}
+/* ─── BACKUP INFO ─── */
+.backup-info{display:flex;gap:1rem;align-items:flex-start;background:rgba(74,124,89,.07);border:1px solid rgba(74,124,89,.25);border-radius:6px;padding:1.2rem}
+.bi-icon{font-size:1.4rem;flex-shrink:0;margin-top:.1rem}
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .sidebar{width:220px}
+  .dash-grid{grid-template-columns:1fr 1fr}
+  .fg-row{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .sidebar{display:none}
+  .topbar{padding:0 1.2rem}
+  .content{padding:1.5rem}
+  .dash-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN SCREEN ═══ -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-logo">Light <span>in</span> Africa</div>
+    <div class="login-sub">Content Management System</div>
+    <div class="login-card">
+      <h2>Admin Login</h2>
+      <p>Restricted access. Authorised personnel only.</p>
+      <div class="login-err" id="loginErr">⚠ Incorrect credentials. Please try again.</div>
+      <div class="lf-group">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="admin" autocomplete="username">
+      </div>
+      <div class="lf-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn-login" onclick="doLogin()">Sign In →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP SHELL ═══ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">Light <span>in</span> Africa</div>
+      <div class="sb-badge">Admin CMS</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section">Overview</div>
+      <div class="sb-link active" onclick="showPanel('dashboard')">
+        <svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="sb-section">Content</div>
+      <div class="sb-link" onclick="showPanel('updates')">
+        <svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+        News &amp; Updates
+        <span class="sb-count" id="sbUpdCount">0</span>
+      </div>
+      <div class="sb-link" onclick="showPanel('gallery')">
+        <svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        Photo Gallery
+        <span class="sb-count" id="sbGalCount">0</span>
+      </div>
+      <div class="sb-section">Tools</div>
+      <div class="sb-link" onclick="showPanel('manage')">
+        <svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Manage Posts
+      </div>
+      <div class="sb-link" onclick="showPanel('settings')">
+        <svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Settings
+      </div>
+      <div class="sb-link" onclick="showPanel('settings');setTimeout(()=>document.getElementById('importFileInput')&&document.querySelector('.backup-info')?.scrollIntoView({behavior:'smooth'}),200)">
+        <svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export / Import
+      </div>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-user">
+        <div class="sb-avatar">A</div>
+        <div class="sb-user-info">
+          <div class="sb-user-name">Administrator</div>
+          <div class="sb-user-role">Full Access</div>
+        </div>
+        <button class="btn-logout" onclick="doLogout()" title="Sign out">↩</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-right">
+        <span class="topbar-tag"><span class="status-dot"></span>Live Site Connected</span>
+        <a href="https://lightinafrica-56115.web.app/" target="_blank" style="font-size:.78rem;color:var(--sun);text-decoration:none;font-weight:500;">View Site →</a>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="dash-grid">
+          <div class="dash-card">
+            <span class="dash-num" id="dUpdates">0</span>
+            <span class="dash-label">Total Updates</span>
+            <div class="dash-sub">📰 News & announcements</div>
+          </div>
+          <div class="dash-card">
+            <span class="dash-num" id="dGallery">0</span>
+            <span class="dash-label">Gallery Items</span>
+            <div class="dash-sub">🖼 Photos in gallery</div>
+          </div>
+          <div class="dash-card">
+            <span class="dash-num" id="dVideos">0</span>
+            <span class="dash-label">Video Posts</span>
+            <div class="dash-sub">▶ YouTube embeds</div>
+          </div>
+          <div class="dash-card">
+            <span class="dash-num" id="dImages">0</span>
+            <span class="dash-label">Image Posts</span>
+            <div class="dash-sub">📷 With photo media</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-head-icon">📋</div>
+            <div>
+              <h3>Recent Updates</h3>
+              <p style="font-size:.78rem;color:var(--muted);margin-top:.2rem;font-weight:300">Latest posts published to the website</p>
+            </div>
+          </div>
+          <div class="card-body" id="dashRecentList"></div>
+        </div>
+      </div>
+
+      <!-- ── POST UPDATE ── -->
+      <div class="panel" id="panel-updates">
+        <div class="sec-header">
+          <div>
+            <div class="sec-title">News &amp; Updates</div>
+            <div class="sec-sub">Publish stories, announcements, and news from the centre</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="showPanel('manage')">Manage Existing →</button>
+        </div>
+
+        <div class="alert alert-success" id="updAlert">
+          <span>✓</span> <span id="updAlertMsg">Update published successfully!</span>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-head-icon">✍️</div>
+            <h3>New Post</h3>
+          </div>
+          <div class="card-body">
+            <div class="fg"><label>Title *</label>
+              <input type="text" id="postTitle" placeholder="e.g. New classroom opened at Gideon House">
+            </div>
+            <div class="fg"><label>Description *</label>
+              <textarea id="postDesc" placeholder="Share the full story from the centre..."></textarea>
+            </div>
+
+            <div class="fg">
+              <label>Media Type</label>
+              <div class="media-tabs">
+                <button class="mtab active" onclick="setMediaType('none',this)">No Media</button>
+                <button class="mtab" onclick="setMediaType('image',this)">📷 Photo</button>
+                <button class="mtab" onclick="setMediaType('video',this)">▶ YouTube Video</button>
+              </div>
+            </div>
+
+            <!-- Image URL (Cloudinary) -->
+            <div class="media-url-field" id="imgField">
+              <div class="cloudinary-hint">
+                <div class="ch-step"><span class="ch-num">1</span>Go to <a href="https://cloudinary.com" target="_blank" class="ch-link">cloudinary.com</a> and upload your photo</div>
+                <div class="ch-step"><span class="ch-num">2</span>Copy the image URL Cloudinary gives you</div>
+                <div class="ch-step"><span class="ch-num">3</span>Paste it below</div>
+              </div>
+              <div class="fg">
+                <label>Cloudinary Image URL *</label>
+                <input type="text" id="imgUrlInput" placeholder="https://res.cloudinary.com/your-account/image/upload/..." oninput="handleImgUrlInput(this.value)">
+                <div class="fg-hint">Only Cloudinary URLs are supported. Local uploads are not stored permanently.</div>
+              </div>
+              <div class="img-preview" id="imgPreview" style="display:none;margin-top:.8rem;position:relative">
+                <img id="imgPreviewImg" src="" alt="" style="width:100%;max-height:200px;object-fit:cover;border-radius:4px;border:1px solid var(--border)">
+                <button class="img-preview-remove" onclick="clearImgPreview()">✕</button>
+              </div>
+            </div>
+
+            <!-- Video URL -->
+            <div class="media-url-field" id="vidField">
+              <div class="fg">
+                <label>YouTube Video URL</label>
+                <input type="text" id="vidUrlInput" placeholder="https://www.youtube.com/watch?v=...">
+                <div class="fg-hint">Paste the full YouTube video URL — it will be embedded automatically</div>
+                <div id="vidPreview" style="margin-top:.8rem;display:none;position:relative;cursor:pointer;border-radius:6px;overflow:hidden;background:#000" onclick="window.open(document.getElementById('vidUrlInput').value,'_blank')">
+                  <img id="vidPreviewFrame" src="" alt="Video thumbnail" style="width:100%;height:200px;object-fit:cover;display:block;opacity:.8">
+                  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;pointer-events:none">
+                    <div style="width:52px;height:52px;border-radius:50%;background:rgba(245,166,35,.9);display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#2C1810"><polygon points="8,5 19,12 8,19"/></svg></div>
+                    <span style="font-size:.7rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.85)">Click to watch on YouTube</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:1rem;align-items:center">
+              <button class="btn btn-primary" onclick="publishUpdate()">Publish Update →</button>
+              <button class="btn btn-secondary" onclick="clearUpdateForm()">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── GALLERY ── -->
+      <div class="panel" id="panel-gallery">
+        <div class="sec-header">
+          <div>
+            <div class="sec-title">Photo Gallery</div>
+            <div class="sec-sub">Photos added here appear in the Gallery section of the main website</div>
+          </div>
+        </div>
+
+        <div class="alert alert-success" id="galAlert">
+          <span>✓</span> <span>Photo added to gallery!</span>
+        </div>
+
+        <div class="card" style="margin-bottom:2rem">
+          <div class="card-head">
+            <div class="card-head-icon">🖼️</div>
+            <h3>Add New Photo</h3>
+          </div>
+          <div class="card-body">
+            <div class="fg">
+              <label>Upload Photo</label>
+
+              <div class="img-preview" id="galPreview">
+                <img id="galPreviewImg" src="" alt="">
+                <button class="img-preview-remove" onclick="clearGalPreview()">✕</button>
+              </div>
+              <div style="margin-top:.8rem">
+                <input type="text" id="galUrlInput" placeholder="Or paste image URL: https://..." oninput="handleGalUrlInput(this.value)">
+              </div>
+            </div>
+            <div class="fg-row">
+              <div class="fg"><label>Caption / Title *</label>
+                <input type="text" id="galCaption" placeholder="e.g. Morning prayers at Gideon House">
+              </div>
+              <div class="fg"><label>Description</label>
+                <input type="text" id="galDesc" placeholder="Short detail about this photo">
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="addGalleryPhoto()">Add to Gallery →</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-head-icon">📸</div>
+            <div>
+              <h3>Current Gallery</h3>
+              <p style="font-size:.78rem;color:var(--muted);margin-top:.2rem;font-weight:300">Hover to delete a photo</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="gal-admin-grid" id="galAdminGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MANAGE POSTS ── -->
+      <div class="panel" id="panel-manage">
+        <div class="sec-header">
+          <div>
+            <div class="sec-title">Manage Posts</div>
+            <div class="sec-sub">View and delete existing updates and gallery items</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showPanel('updates')">+ New Post</button>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchManageTab('updates',this)">Updates</button>
+          <button class="tab-btn" onclick="switchManageTab('gallery',this)">Gallery</button>
+        </div>
+
+        <div class="tab-pane active" id="mng-updates">
+          <div class="item-list" id="manageUpdateList"></div>
+        </div>
+        <div class="tab-pane" id="mng-gallery">
+          <div class="item-list" id="manageGalleryList"></div>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS ── -->
+      <div class="panel" id="panel-settings">
+        <div class="sec-header">
+          <div>
+            <div class="sec-title">Settings</div>
+            <div class="sec-sub">Admin access and site preferences</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-head-icon">🔐</div><h3>Change Admin Password</h3></div>
+          <div class="card-body">
+            <div class="fg-row">
+              <div class="fg"><label>New Password</label><input type="password" id="newPass" placeholder="New password"></div>
+              <div class="fg"><label>Confirm Password</label><input type="password" id="confPass" placeholder="Repeat password"></div>
+            </div>
+            <div class="alert alert-success" id="passAlert"><span>✓</span><span>Password updated successfully!</span></div>
+            <div class="alert alert-error" id="passErrAlert"><span>⚠</span><span id="passErrMsg">Passwords do not match.</span></div>
+            <button class="btn btn-primary" onclick="changePassword()">Update Password →</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-head-icon">💾</div><h3>Export &amp; Import Backup</h3></div>
+          <div class="card-body">
+            <div class="backup-info">
+              <div class="bi-icon">💡</div>
+              <div>
+                <p style="font-size:.87rem;color:var(--text);font-weight:500;margin-bottom:.3rem">Always export after each session</p>
+                <p style="font-size:.83rem;color:var(--muted);font-weight:300;line-height:1.6">Your posts and gallery are saved in this browser only. Export saves a backup file to your computer. If you ever clear the browser or switch computers, use Import to restore everything.</p>
+              </div>
+            </div>
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem">
+              <button class="btn btn-primary" onclick="exportBackup()">⬇ Export Backup</button>
+              <button class="btn btn-secondary" onclick="document.getElementById('importFileInput').click()">⬆ Import Backup</button>
+              <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importBackup(this)">
+            </div>
+            <div class="alert alert-success" id="importAlert" style="margin-top:1rem"><span>✓</span><span>Backup imported successfully! Your content has been restored.</span></div>
+            <div class="alert alert-error" id="importErrAlert" style="margin-top:1rem"><span>⚠</span><span>Invalid backup file. Please select a valid lia-backup.json file.</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-head-icon">🗑️</div><h3>Data Management</h3></div>
+          <div class="card-body">
+            <p style="font-size:.87rem;color:var(--muted);margin-bottom:1.2rem;font-weight:300">Delete all posts and gallery photos permanently. This cannot be undone.</p>
+            <button class="btn btn-danger" onclick="confirmReset()">Clear All Content</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script type="module">
+// 1. FIREBASE SETUP
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { 
+    getFirestore, collection, addDoc, getDocs, 
+    deleteDoc, doc, serverTimestamp, query, orderBy, onSnapshot 
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyATfGFr930DZZbfN0r9UptueYomn6cJTr8",
+  authDomain: "lightinafrica-56115.firebaseapp.com",
+  projectId: "lightinafrica-56115",
+  storageBucket: "lightinafrica-56115.firebasestorage.app",
+  messagingSenderId: "95718636179",
+  appId: "1:95718636179:web:314d4a0163f69575dc2b66"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Global state to store data fetched from Firebase
+let globalUpdates = [];
+let globalGallery = [];
+
+// 2. AUTHENTICATION LOGIC
+const ADMIN_USER = 'admin';
+const ADMIN_PASS_KEY = 'lia_admin_pass';
+const DEFAULT_PASS = 'lia-admin-2025';
+
+function getAdminPass() { return localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_PASS; }
+
+window.doLogin = function() {
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value;
+    if (u === ADMIN_USER && p === getAdminPass()) {
+        document.getElementById('loginScreen').classList.add('out');
+        setTimeout(() => {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('app').classList.add('show');
+            initRealtimeListeners();
+        }, 500);
+        sessionStorage.setItem('lia_admin_session', '1');
+    } else {
+        const err = document.getElementById('loginErr');
+        err.style.display = 'flex';
+        setTimeout(() => err.style.display = 'none', 4000);
+    }
+};
+
+window.doLogout = function() {
+    sessionStorage.removeItem('lia_admin_session');
+    location.reload();
+};
+
+window.changePassword = function() {
+    const np = document.getElementById('newPass').value;
+    const cp = document.getElementById('confPass').value;
+    const ea = document.getElementById('passErrAlert');
+    const sa = document.getElementById('passAlert');
+    ea.classList.remove('show'); sa.classList.remove('show');
+    if (!np) { document.getElementById('passErrMsg').textContent = 'Password cannot be empty.'; ea.classList.add('show'); return; }
+    if (np !== cp) { document.getElementById('passErrMsg').textContent = 'Passwords do not match.'; ea.classList.add('show'); return; }
+    localStorage.setItem(ADMIN_PASS_KEY, np);
+    sa.classList.add('show');
+    document.getElementById('newPass').value = '';
+    document.getElementById('confPass').value = '';
+    setTimeout(() => sa.classList.remove('show'), 3000);
+};
+
+// 3. REAL-TIME DATA LISTENERS (The Heart of the App)
+function initRealtimeListeners() {
+    // Listen for Updates
+    const qUpdates = query(collection(db, "updates"), orderBy("createdAt", "desc"));
+    onSnapshot(qUpdates, (snapshot) => {
+        globalUpdates = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        refreshUI();
+    });
+
+    // Listen for Gallery
+    const qGallery = query(collection(db, "gallery"), orderBy("createdAt", "desc"));
+    onSnapshot(qGallery, (snapshot) => {
+        globalGallery = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        refreshUI();
+    });
+}
+
+function refreshUI() {
+    renderDashboard();
+    renderManage();
+    renderGalAdmin();
+    refreshCounts();
+}
+
+// 4. PUBLISHING LOGIC
+window.publishUpdate = async function() {
+    const title = document.getElementById('postTitle').value.trim();
+    const desc = document.getElementById('postDesc').value.trim();
+    
+    if (!title || !desc) { toast('Fill required fields', 'err'); return; }
+
+    let imgUrl = "";
+    if (currentMediaType === 'image') imgUrl = pendingImgUrl;
+    else if (currentMediaType === 'video') imgUrl = document.getElementById('vidUrlInput').value.trim();
+
+    try {
+        await addDoc(collection(db, "updates"), {
+            title,
+            desc,
+            mediaType: currentMediaType,
+            imgUrl,
+            date: new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+            createdAt: serverTimestamp()
+        });
+        toast("Saved to Cloud!");
+        clearUpdateForm();
+    } catch (e) {
+        toast("Error saving", "err");
+    }
+};
+
+window.addGalleryPhoto = async function() {
+    const caption = document.getElementById('galCaption').value.trim();
+    const desc = document.getElementById('galDesc').value.trim();
+    const url = pendingGalUrl;
+
+    if (!url || !caption) { toast('Fill required fields', 'err'); return; }
+
+    try {
+        await addDoc(collection(db, "gallery"), {
+            caption,
+            desc,
+            url,
+            createdAt: serverTimestamp()
+        });
+        toast("Photo added to Cloud!");
+        document.getElementById('galCaption').value = '';
+        document.getElementById('galDesc').value = '';
+        clearGalPreview();
+    } catch (e) {
+        toast("Error saving photo", "err");
+    }
+};
+
+// 5. DELETION LOGIC (Cloud)
+window.deleteUpdate = async function(docId) {
+    if (!confirm('Delete this update permanently?')) return;
+    try {
+        await deleteDoc(doc(db, "updates", docId));
+        toast("Update deleted");
+    } catch (e) { toast("Error deleting", "err"); }
+};
+
+window.deleteGalleryItem = async function(docId) {
+    if (!confirm('Delete this photo permanently?')) return;
+    try {
+        await deleteDoc(doc(db, "gallery", docId));
+        toast("Photo deleted");
+    } catch (e) { toast("Error deleting", "err"); }
+};
+
+// 6. UI RENDERING FUNCTIONS (Modified to use globalData)
+function renderDashboard() {
+    document.getElementById('dUpdates').textContent = globalUpdates.length;
+    document.getElementById('dGallery').textContent = globalGallery.length;
+    document.getElementById('dVideos').textContent = globalUpdates.filter(u => u.mediaType === 'video').length;
+    document.getElementById('dImages').textContent = globalUpdates.filter(u => u.mediaType === 'image').length;
+
+    const list = document.getElementById('dashRecentList');
+    if (!globalUpdates.length) {
+        list.innerHTML = '<div class="empty">No updates yet.</div>';
+        return;
+    }
+    list.innerHTML = globalUpdates.slice(0, 5).map(u => `
+        <div class="item-row">
+            <div class="item-thumb">${u.imgUrl ? `<img src="${u.imgUrl}">` : '📄'}</div>
+            <div class="item-info">
+                <div class="item-title">${u.title}</div>
+                <div class="item-meta"><span>${u.date}</span></div>
+            </div>
+        </div>`).join('');
+}
+
+function renderManage() {
+    const ul = document.getElementById('manageUpdateList');
+    ul.innerHTML = globalUpdates.map(u => `
+        <div class="item-row">
+            <div class="item-info"><div class="item-title">${u.title}</div></div>
+            <button class="btn btn-danger btn-sm" onclick="deleteUpdate('${u.id}')">Delete</button>
+        </div>`).join('');
+
+    const gl = document.getElementById('manageGalleryList');
+    gl.innerHTML = globalGallery.map(g => `
+        <div class="item-row">
+            <div class="item-info"><div class="item-title">${g.caption}</div></div>
+            <button class="btn btn-danger btn-sm" onclick="deleteGalleryItem('${g.id}')">Delete</button>
+        </div>`).join('');
+}
+
+function renderGalAdmin() {
+    const grid = document.getElementById('galAdminGrid');
+    grid.innerHTML = globalGallery.map(g => `
+        <div class="gal-admin-card">
+            <img src="${g.url}">
+            <div class="gal-admin-overlay">
+                <div class="gal-admin-caption">${g.caption}</div>
+                <button class="gal-admin-del" onclick="deleteGalleryItem('${g.id}')">✕</button>
+            </div>
+        </div>`).join('');
+}
+
+// 7. UTILITIES & HELPERS
+window.showPanel = function(name) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+    const panels = ['dashboard', 'updates', 'gallery', 'manage', 'settings'];
+    document.querySelectorAll('.sb-link')[panels.indexOf(name)]?.classList.add('active');
+    document.getElementById('topbarTitle').textContent = name.charAt(0).toUpperCase() + name.slice(1);
+};
+
+function refreshCounts() {
+    document.getElementById('sbUpdCount').textContent = globalUpdates.length;
+    document.getElementById('sbGalCount').textContent = globalGallery.length;
+}
+
+// Attach local UI helpers to window
+window.setMediaType = (type, btn) => {
+    currentMediaType = type;
+    document.querySelectorAll('.mtab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('imgField').classList.toggle('show', type === 'image');
+    document.getElementById('vidField').classList.toggle('show', type === 'video');
+};
+
+let currentMediaType = 'none';
+let pendingImgUrl = '';
+let pendingGalUrl = '';
+
+window.handleImgUrlInput = (val) => {
+    pendingImgUrl = val.trim();
+    if (pendingImgUrl) {
+        document.getElementById('imgPreviewImg').src = pendingImgUrl;
+        document.getElementById('imgPreview').style.display = 'block';
+    }
+};
+
+window.handleGalUrlInput = (val) => {
+    pendingGalUrl = val.trim();
+    if (pendingGalUrl) {
+        document.getElementById('galPreviewImg').src = pendingGalUrl;
+        document.getElementById('galPreview').style.display = 'block';
+    }
+};
+
+window.clearUpdateForm = () => {
+    document.getElementById('postTitle').value = '';
+    document.getElementById('postDesc').value = '';
+    document.getElementById('imgUrlInput').value = '';
+    document.getElementById('vidUrlInput').value = '';
+    document.getElementById('imgPreview').style.display = 'none';
+};
+
+window.clearGalPreview = () => {
+    document.getElementById('galPreview').style.display = 'none';
+    document.getElementById('galUrlInput').value = '';
+};
+
+function toast(msg, type = 'ok') {
+    const wrap = document.getElementById('toastWrap');
+    const t = document.createElement('div');
+    t.className = 'toast' + (type === 'err' ? ' err' : '');
+    t.innerHTML = msg;
+    wrap.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+}
+
+function getYTId(url) {
+    const m = url?.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([^&\n?#]+)/);
+    return m ? m[1] : '';
+}
+
+// 8. INITIALIZATION
+if (sessionStorage.getItem('lia_admin_session') === '1') {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').classList.add('show');
+    initRealtimeListeners();
+}
+</script>
+</body>
+</html>
